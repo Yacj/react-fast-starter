@@ -1,0 +1,26 @@
+---
+description: React Fast Starter project rules
+globs:
+  - "src/**/*"
+  - "vite.config.ts"
+  - "eslint.config.js"
+alwaysApply: true
+---
+
+# React Fast Starter Rules
+
+- Use React + TypeScript.
+- Use Tailwind CSS for styling.
+- Use React Router for routes via `react-router`.
+- Use Zustand for global state.
+- Use Axios only via `src/services/request.ts`.
+- Use `@/` alias for internal imports.
+- Do not add UI component libraries.
+- Do not add Prettier.
+- Do not hardcode environment-specific URLs.
+- Use `SvgIcon` for local SVG icons.
+- Use `IconifyIcon` for Iconify icons.
+- Keep page components thin and move shared logic downward.
+- Prefer editing existing modules over introducing parallel abstractions.
+- Route declarations must stay centralized in `src/app/router.tsx`.
+- localStorage access must go through `src/utils/storage.ts`.
