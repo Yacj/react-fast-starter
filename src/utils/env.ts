@@ -5,3 +5,5 @@ export const APP_TITLE = import.meta.env.VITE_APP_TITLE
 export const isDev = APP_ENV === 'dev'
 export const isTest = APP_ENV === 'test'
 export const isProduction = APP_ENV === 'production'
+
+export const AUTH_GUARD_ENABLED = (import.meta.env.VITE_AUTH_GUARD ?? 'on') !== 'off'

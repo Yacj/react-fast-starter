@@ -9,6 +9,12 @@ import axios, {
 import type { ApiResponse } from '@/types/request'
 import { useUserStore } from '@/stores/user'
 import { API_BASE_URL } from '@/utils/env'
+import {
+  FALLBACK_ERROR_MESSAGE,
+  SUCCESS_CODES,
+  getErrorAction,
+  getErrorMessage,
+} from '@/constants/errorCode'
 
 type RequestConfig<D = unknown> = AxiosRequestConfig<D> & {
   dedupe?: boolean
@@ -22,10 +28,22 @@ type InternalRequestConfig<D = unknown> = InternalAxiosRequestConfig<D> & {
 
 const pendingRequestMap = new Map<string, AbortController>()
 
-const redirectToLogin = () => {
-  if (window.location.pathname !== '/login') {
-    window.location.href = '/login'
+const buildLoginRedirect = () => {
+  const { pathname, search, hash } = window.location
+  if (pathname === '/login') {
+    return '/login'
   }
+  const target = `${pathname}${search}${hash}` || '/'
+  const params = new URLSearchParams()
+  params.set('redirect', target)
+  return `/login?${params.toString()}`
+}
+
+const redirectToLogin = () => {
+  if (window.location.pathname === '/login') {
+    return
+  }
+  window.location.href = buildLoginRedirect()
 }
 
 const clearUserAndRedirect = () => {
@@ -80,16 +98,18 @@ const cancelPendingRequest = (requestKey: string, reason: string) => {
 const unwrapResponse = <T>(response: AxiosResponse<ApiResponse<T>>) => {
   const payload = response.data
 
-  if (payload.code === 401) {
+  if (SUCCESS_CODES.has(payload.code)) {
+    return payload
+  }
+
+  const action = getErrorAction(payload.code)
+  const message = getErrorMessage(payload.code, payload.message)
+
+  if (action === 'redirectLogin' || action === 'logout' || payload.code === 401) {
     clearUserAndRedirect()
-    throw new Error(payload.message || '登录状态已失效')
   }
 
-  if (payload.code !== 0 && payload.code !== 200) {
-    throw new Error(payload.message || '请求失败')
-  }
-
-  return payload
+  throw new Error(message)
 }
 
 const service = axios.create({
@@ -135,16 +155,24 @@ service.interceptors.response.use(
       return Promise.reject(new Error(error.message || '请求已取消'))
     }
 
-    if (error.response?.status === 401) {
+    const status = error.response?.status
+    const bizCode = error.response?.data?.code
+    const action = getErrorAction(bizCode) ?? getErrorAction(status)
+
+    if (status === 401 || action === 'redirectLogin' || action === 'logout') {
       clearUserAndRedirect()
     }
 
-    const message = error.response?.data?.message || error.message || '网络请求异常'
+    const message =
+      getErrorMessage(bizCode, error.response?.data?.message) ||
+      getErrorMessage(status, error.message) ||
+      FALLBACK_ERROR_MESSAGE
     return Promise.reject(new Error(message))
   },
 )
 
 const request = {
+  raw: service,
   get<T>(url: string, config?: RequestConfig) {
     return service.get<ApiResponse<T>>(url, config).then(unwrapResponse)
   },

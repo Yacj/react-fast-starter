@@ -1,5 +1,7 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
 :root {
   color-scheme: light;
   font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
@@ -13,6 +15,12 @@
   -moz-osx-font-smoothing: grayscale;
 }
 
+[data-theme='dark'] {
+  color-scheme: dark;
+  color: #e2e8f0;
+  background-color: #0f172a;
+}
+
 html,
 body,
 #root {
@@ -24,6 +32,15 @@ body {
   background:
     radial-gradient(circle at top, rgba(59, 130, 246, 0.08), transparent 32%),
     #f8fafc;
+  transition:
+    background-color 320ms ease,
+    color 320ms ease;
+}
+
+[data-theme='dark'] body {
+  background:
+    radial-gradient(circle at top, rgba(59, 130, 246, 0.15), transparent 32%),
+    #0f172a;
 }
 
 * {
@@ -39,4 +56,32 @@ button,
 input,
 textarea {
   font: inherit;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+html[data-theme-transition],
+html[data-theme-transition] *,
+html[data-theme-transition] *::before,
+html[data-theme-transition] *::after {
+  transition: none !important;
+  animation-duration: 0s !important;
+}
+
+[data-theme-transition='to-light']::view-transition-old(root) {
+  z-index: 1;
+}
+[data-theme-transition='to-light']::view-transition-new(root) {
+  z-index: 2;
+}
+
+[data-theme-transition='to-dark']::view-transition-new(root) {
+  z-index: 1;
+}
+[data-theme-transition='to-dark']::view-transition-old(root) {
+  z-index: 2;
 }

@@ -1,6 +1,7 @@
 export const STORAGE_KEYS = {
   TOKEN: 'REACT_FAST_STARTER_TOKEN',
   HOME_NOTE: 'REACT_FAST_STARTER_HOME_NOTE',
+  THEME_MODE: 'REACT_FAST_STARTER_THEME_MODE',
 } as const
 
 export const getStorage = <T>(key: string, fallbackValue?: T): T | null => {
